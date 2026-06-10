@@ -7,7 +7,7 @@ import joblib
 # =========================================
 st.set_page_config(
     page_title="Air Emission Prediction",
-    page_icon="🌍",
+    page_icon="🌊",
     layout="wide"
 )
 
@@ -18,17 +18,17 @@ st.markdown("""
 <style>
 
 /* ===================================== */
-/* BACKGROUND */
+/* MAIN BACKGROUND */
 /* ===================================== */
 
 .stApp {
 
     background: linear-gradient(
         135deg,
-        #022c22,
-        #064e3b,
-        #065f46,
-        #047857
+        #021b33,
+        #0f4c75,
+        #3282b8,
+        #0ea5e9
     );
 }
 
@@ -59,17 +59,19 @@ section[data-testid="stSidebar"] {
 
     background: linear-gradient(
         180deg,
-        #052e16,
-        #14532d
+        #001f3f,
+        #003566
     );
 }
+
+/* TEXT SIDEBAR */
 
 section[data-testid="stSidebar"] * {
 
     color: white !important;
 }
 
-/* SELECTBOX TEXT */
+/* SELECTBOX */
 
 section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] * {
 
@@ -94,7 +96,7 @@ section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] * {
 
     background: rgba(255,255,255,0.08);
 
-    backdrop-filter: blur(15px);
+    backdrop-filter: blur(16px);
 
     border: 1px solid rgba(255,255,255,0.15);
 
@@ -115,7 +117,7 @@ section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] * {
 
     margin-bottom: 20px;
 
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
 }
 
 /* ===================================== */
@@ -165,9 +167,9 @@ section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] * {
 
     background: linear-gradient(
         90deg,
-        #22c55e,
-        #16a34a,
-        #15803d
+        #38bdf8,
+        #0ea5e9,
+        #0284c7
     );
 
     color: white !important;
@@ -185,9 +187,9 @@ section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] * {
 
     background: linear-gradient(
         90deg,
-        #4ade80,
-        #22c55e,
-        #16a34a
+        #7dd3fc,
+        #38bdf8,
+        #0ea5e9
     );
 }
 
@@ -216,21 +218,21 @@ section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] * {
 
 .low {
 
-    background: rgba(34,197,94,0.15);
+    background: rgba(34,197,94,0.18);
 
     border: 2px solid #4ade80;
 }
 
 .medium {
 
-    background: rgba(250,204,21,0.15);
+    background: rgba(250,204,21,0.18);
 
     border: 2px solid #facc15;
 }
 
 .high {
 
-    background: rgba(239,68,68,0.15);
+    background: rgba(239,68,68,0.18);
 
     border: 2px solid #ef4444;
 }
@@ -259,7 +261,7 @@ section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] * {
     border-radius: 18px;
 }
 
-/* FIX TEXT UPLOAD */
+/* UPLOAD TEXT */
 
 [data-testid="stFileUploaderDropzone"] * {
 
@@ -277,7 +279,7 @@ section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] * {
     font-weight: 700 !important;
 }
 
-/* DRAG & DROP TEXT */
+/* DRAG TEXT */
 
 [data-testid="stFileUploaderDropzoneInstructions"] span {
 
@@ -288,11 +290,11 @@ section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] * {
     font-weight: 600 !important;
 }
 
-/* BROWSE FILE BUTTON */
+/* BROWSE BUTTON */
 
 [data-testid="stBaseButton-secondary"] {
 
-    background: #16a34a !important;
+    background: #0284c7 !important;
 
     color: white !important;
 
@@ -335,14 +337,14 @@ st.markdown("""
     font-size:42px;
     margin-bottom:5px;
 ">
-🌍 Air Emission Prediction System
+🌊 Air Emission Prediction System
 </h1>
 
 <p style="
-    color:#d1fae5;
+    color:#dbeafe;
     font-size:18px;
 ">
-🌱 Smart Air Quality Monitoring using Machine Learning
+🤖 Smart Air Quality Monitoring using Machine Learning
 </p>
 
 </div>
@@ -461,6 +463,9 @@ if mode == "Input Manual":
         wind_speed = st.number_input("🌬️ Wind Speed (m/s)", value=None)
         rainfall = st.number_input("🌧️ Rainfall (mm)", value=None)
 
+    # =====================================
+    # BUTTON
+    # =====================================
     if st.button("🚀 Prediksi Sekarang"):
 
         data = pd.DataFrame({
