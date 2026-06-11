@@ -353,7 +353,7 @@ fitur_model = [
     'O3_ppb', 'temperature_C', 'humidity_%', 'wind_speed_mps', 'rainfall_mm'
 ]
 
-label_map = {0: "High", 1: "Medium", 2: "Low"}
+label_map = {0: "High", 1: "Low", 2: "Medium"}
 
 # =========================================
 # NAVIGATION MENU (3 TABS)
@@ -532,9 +532,9 @@ with tab_csv:
                 if int(x) == 0:
                     hasil_label.append("High")
                 elif int(x) == 1:
-                    hasil_label.append("Medium")
-                else:
                     hasil_label.append("Low")
+                else:
+                    hasil_label.append("Medium")
 
             df["Hasil_Prediksi"] = hasil_label
 
