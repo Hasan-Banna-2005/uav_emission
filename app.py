@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import joblib
+from datetime import datetime
 
 # =========================================
 # PAGE CONFIG
@@ -12,6 +13,12 @@ st.set_page_config(
 )
 
 # =========================================
+# INITIALIZE SESSION STATE FOR HISTORY
+# =========================================
+if "history_log" not in st.session_state:
+    st.session_state.history_log = []
+
+# =========================================
 # CUSTOM CSS
 # =========================================
 st.markdown("""
@@ -20,9 +27,7 @@ st.markdown("""
 /* ===================================== */
 /* MAIN BACKGROUND */
 /* ===================================== */
-
 .stApp {
-
     background: linear-gradient(
         135deg,
         #021b33,
@@ -35,28 +40,14 @@ st.markdown("""
 /* ===================================== */
 /* GLOBAL TEXT */
 /* ===================================== */
-
-html,
-body,
-p,
-span,
-label,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-
+html, body, p, span, label, h1, h2, h3, h4, h5, h6 {
     color: white !important;
 }
 
 /* ===================================== */
 /* SIDEBAR */
 /* ===================================== */
-
 section[data-testid="stSidebar"] {
-
     background: linear-gradient(
         180deg,
         #001f3f,
@@ -65,126 +56,128 @@ section[data-testid="stSidebar"] {
 }
 
 /* TEXT SIDEBAR */
-
 section[data-testid="stSidebar"] * {
-
     color: white !important;
 }
 
 /* SELECTBOX */
-
 section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] * {
-
     color: black !important;
 }
 
 /* ===================================== */
 /* STICKY HEADER */
 /* ===================================== */
-
 .sticky-header {
-
     position: sticky;
-
     top: 0;
-
     z-index: 999;
-
     padding: 30px;
-
     border-radius: 25px;
-
     background: rgba(255,255,255,0.08);
-
     backdrop-filter: blur(16px);
-
     border: 1px solid rgba(255,255,255,0.15);
+    margin-bottom: 15px;
+}
 
-    margin-bottom: 30px;
+/* ===================================== */
+/* DASHBOARD HERO & CARDS */
+/* ===================================== */
+.hero-section {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 25px;
+}
+
+.feature-card {
+    background: rgba(255, 255, 255, 0.06);
+    padding: 25px;
+    border-radius: 18px;
+    border-left: 5px solid #38bdf8;
+    height: 100%;
+    margin-bottom: 15px;
 }
 
 /* ===================================== */
 /* INPUT CARD */
 /* ===================================== */
-
 .input-card {
-
     background: rgba(255,255,255,0.08);
-
     padding: 20px;
-
     border-radius: 20px;
-
     margin-bottom: 20px;
-
     backdrop-filter: blur(12px);
 }
 
 /* ===================================== */
 /* NUMBER INPUT */
 /* ===================================== */
-
 .stNumberInput {
-
     background: rgba(255,255,255,0.03);
-
     border-radius: 15px;
-
     padding: 8px;
 }
 
 .stNumberInput label {
-
     color: white !important;
-
     font-weight: 600;
 }
 
 /* ===================================== */
-/* RADIO */
+/* TABS / MENU REPLACEMENT */
 /* ===================================== */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 10px;
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 8px;
+    border-radius: 16px;
+}
 
-.stRadio label {
-
+.stTabs [data-baseweb="tab"] {
+    height: 50px;
+    white-space: pre-wrap;
+    background-color: transparent;
+    border-radius: 12px;
     color: white !important;
-
     font-weight: 600;
+    padding: 0px 20px;
+    transition: 0.3s;
+}
+
+.stTabs [data-baseweb="tab"]:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.stTabs [aria-selected="true"] {
+    background-color: #0ea5e9 !important;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
 }
 
 /* ===================================== */
 /* BUTTON */
 /* ===================================== */
-
 .stButton>button {
-
     width: 100%;
-
     height: 55px;
-
     border-radius: 16px;
-
     border: none;
-
     background: linear-gradient(
         90deg,
         #38bdf8,
         #0ea5e9,
         #0284c7
     );
-
     color: white !important;
-
     font-size: 18px;
-
     font-weight: bold;
-
     transition: 0.3s;
 }
 
 .stButton>button:hover {
-
     transform: scale(1.03);
-
     background: linear-gradient(
         90deg,
         #7dd3fc,
@@ -193,133 +186,99 @@ section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] * {
     );
 }
 
+/* STYLE TOMBOL RIWAYAT */
+div[data-testid="stColumn"]:last-child .stButton>button {
+    height: 45px !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    font-size: 15px !important;
+    border-radius: 12px !important;
+}
+
+div[data-testid="stColumn"]:last-child .stButton>button:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+    border-color: #38bdf8 !important;
+}
+
 /* ===================================== */
 /* RESULT CARD */
 /* ===================================== */
-
 .result-box {
-
     padding: 35px;
-
     border-radius: 25px;
-
     text-align: center;
-
     font-size: 36px;
-
     font-weight: bold;
-
     margin-top: 20px;
-
     color: white;
-
     backdrop-filter: blur(12px);
 }
 
 .low {
-
     background: rgba(34,197,94,0.18);
-
     border: 2px solid #4ade80;
 }
 
 .medium {
-
     background: rgba(250,204,21,0.18);
-
     border: 2px solid #facc15;
 }
 
 .high {
-
     background: rgba(239,68,68,0.18);
-
     border: 2px solid #ef4444;
 }
 
 /* ===================================== */
 /* FILE UPLOADER */
 /* ===================================== */
-
 [data-testid="stFileUploader"] {
-
     background: rgba(255,255,255,0.08);
-
     padding: 20px;
-
     border-radius: 18px;
 }
-
-/* DROPZONE */
 
 [data-testid="stFileUploaderDropzone"] {
-
     background: rgba(255,255,255,0.08);
-
     border: 2px dashed rgba(255,255,255,0.4);
-
     border-radius: 18px;
 }
 
-/* UPLOAD TEXT */
-
 [data-testid="stFileUploaderDropzone"] * {
-
     color: white !important;
-
     fill: white !important;
 }
 
-/* FILE NAME */
-
 [data-testid="stFileUploaderFileName"] {
-
     color: white !important;
-
     font-weight: 700 !important;
 }
 
-/* DRAG TEXT */
-
 [data-testid="stFileUploaderDropzoneInstructions"] span {
-
     color: white !important;
-
     font-size: 16px !important;
-
     font-weight: 600 !important;
 }
 
-/* BROWSE BUTTON */
-
 [data-testid="stBaseButton-secondary"] {
-
     background: #0284c7 !important;
-
     color: white !important;
-
     border-radius: 12px !important;
-
     border: none !important;
 }
 
 /* ===================================== */
 /* DATAFRAME */
 /* ===================================== */
-
 [data-testid="stDataFrame"] {
-
     border-radius: 18px;
-
     overflow: hidden;
 }
 
 /* ===================================== */
 /* BLOCK */
 /* ===================================== */
-
 .block-container {
-
     padding-top: 2rem;
 }
 
@@ -331,24 +290,35 @@ section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] * {
 # =========================================
 st.markdown("""
 <div class="sticky-header">
-
-<h1 style="
-    color:white;
-    font-size:42px;
-    margin-bottom:5px;
-">
+<h1 style="color:white; font-size:42px; margin-bottom:5px;">
 🌊 Air Emission Prediction System
 </h1>
-
-<p style="
-    color:#dbeafe;
-    font-size:18px;
-">
+<p style="color:#dbeafe; font-size:18px;">
 🤖 Smart Air Quality Monitoring using Machine Learning
 </p>
-
 </div>
 """, unsafe_allow_html=True)
+
+# =========================================
+# ACTION BAR (RIWAYAT DI POJOK KANAN ATAS)
+# =========================================
+col_space, col_btn = st.columns([5, 1])
+
+with col_btn:
+    show_history = st.button("📜 Lihat Riwayat", key="toggle_history")
+
+if show_history:
+    st.markdown("### 📜 Riwayat Prediksi Terakhir")
+    if len(st.session_state.history_log) == 0:
+        st.info("Belum ada riwayat prediksi saat ini.")
+    else:
+        history_df = pd.DataFrame(st.session_state.history_log)
+        st.dataframe(history_df.iloc[::-1], use_container_width=True)
+        
+        if st.button("🗑️ Bersihkan Riwayat", key="clear_hist"):
+            st.session_state.history_log = []
+            st.rerun()
+    st.markdown("---")
 
 # =========================================
 # SIDEBAR
@@ -357,117 +327,129 @@ st.sidebar.title("🤖 Machine Learning")
 
 model_option = st.sidebar.selectbox(
     "📌 Pilih Model",
-    [
-        "Decision Tree",
-        "KNN",
-        "SVM"
-    ]
+    ["Decision Tree", "KNN", "SVM"]
 )
 
 st.sidebar.markdown("---")
-
-st.sidebar.success(
-    f"""
-✅ Model Aktif:
-
-### {model_option}
-"""
-)
+st.sidebar.success(f"✅ Model Aktif:\n### {model_option}")
 
 # =========================================
-# LOAD MODEL
+# LOAD MODEL & SCALER
 # =========================================
 if model_option == "Decision Tree":
-
-    model = joblib.load(
-        "modelJb_DS-HPO.joblib"
-    )
-
+    model = joblib.load("modelJb_DS-HPO.joblib")
 elif model_option == "KNN":
-
-    model = joblib.load(
-        "modelJb_KNN-HPO (2).joblib"
-    )
-
+    model = joblib.load("modelJb_KNN-HPO (2).joblib")
 else:
+    model = joblib.load("modelJb_SVM-HPO_UAV-3.joblib")
 
-    model = joblib.load(
-        "modelJb_SVM-HPO_UAV-3.joblib"
-    )
-
-# =========================================
-# LOAD SCALER
-# =========================================
-scaler = joblib.load(
-    "scaler-2.joblib"
-)
+scaler = joblib.load("scaler-2.joblib")
 
 # =========================================
-# FITUR MODEL
+# FITUR MODEL & LABEL MAP
 # =========================================
 fitur_model = [
-    'altitude_m',
-    'CO2_ppm',
-    'PM2.5',
-    'NOx_ppb',
-    'SO2_ppb',
-    'O3_ppb',
-    'temperature_C',
-    'humidity_%',
-    'wind_speed_mps',
-    'rainfall_mm'
+    'altitude_m', 'CO2_ppm', 'PM2.5', 'NOx_ppb', 'SO2_ppb',
+    'O3_ppb', 'temperature_C', 'humidity_%', 'wind_speed_mps', 'rainfall_mm'
 ]
 
-# =========================================
-# LABEL MAP
-# =========================================
-label_map = {
-    0: "High",
-    1: "Medium",
-    2: "Low"
-}
+label_map = {0: "High", 1: "Medium", 2: "Low"}
 
 # =========================================
-# MODE
+# NAVIGATION MENU (3 TABS)
 # =========================================
-mode = st.radio(
-    "🛠️ Pilih Mode Prediksi",
-    [
-        "Input Manual",
-        "Upload Dataset CSV"
-    ]
-)
+tab_dash, tab_manual, tab_csv = st.tabs([
+    "🏠 Dashboard & Informasi",
+    "🛠️ Input Manual", 
+    "📂 Upload Dataset CSV"
+])
 
 # =========================================
-# INPUT MANUAL
+# MENU 1: DASHBOARD & INFORMASI
 # =========================================
-if mode == "Input Manual":
+with tab_dash:
+    st.markdown("""
+    <div class="hero-section">
+        <h2 style='margin-top:0;'>✨ Selamat Datang di Intelligent Air Quality Platform</h2>
+        <p style='font-size: 16px; line-height: 1.6; color: #e0f2fe;'>
+            Sistem cerdas berbasis <b>Machine Learning</b> yang dirancang khusus untuk memproyeksikan, memantau, 
+            dan mengklasifikasikan tingkat emisi udara serta polusi lingkungan secara akurat. Dengan memanfaatkan integrasi data sensor 
+            multisensoral, platform ini mampu memberikan kalkulasi instan untuk menentukan status kualitas udara di wilayah Anda.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("### 📊 Apa yang Diprediksi Sistem ini?")
+    
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.markdown("""
+        <div class="feature-card">
+            <h4>🌫️ Klasifikasi Tingkat Polusi</h4>
+            <p style='color: #cbd5e1; font-size: 14px;'>
+                Menganalisis kadar gas rumah kaca dan partikel berbahaya (<b style='color:#38bdf8;'>CO2, PM2.5, NOx, SO2, O3</b>) untuk mengelompokkan risiko lingkungan ke dalam 3 kategori utama: <b>Low, Medium, atau High Emission</b>.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+    with c2:
+        st.markdown("""
+        <div class="feature-card">
+            <h4>🌍 Korelasi Parameter Iklim</h4>
+            <p style='color: #cbd5e1; font-size: 14px;'>
+                Memperhitungkan faktor meteorologi makro seperti <b style='color:#38bdf8;'>suhu atmosfer, kelembapan udara, kecepatan angin, curah hujan</b>, serta pengaruh ketinggian (<b style='color:#38bdf8;'>altitude</b>) terhadap densitas polutan.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+    with c3:
+        st.markdown("""
+        <div class="feature-card">
+            <h4>⚡ Fleksibilitas Analisis</h4>
+            <p style='color: #cbd5e1; font-size: 14px;'>
+                Menyediakan dua jalur integrasi data: pengujian instan via <b>Input Manual Sensor</b> untuk kebutuhan inspeksi cepat, atau optimasi batch via <b>Upload File CSV</b> untuk analisis data skala besar.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
 
+    st.markdown("---")
+    st.markdown("### 🧭 Cara Menggunakan Platform")
+    step_col1, step_col2 = st.columns(2)
+    with step_col1:
+        st.info("""
+        **Langkah 1: Tentukan Model AI**
+        Pilih arsitektur model terbaik yang ingin digunakan melalui panel sebelah kiri (**Decision Tree, KNN, atau SVM**).
+        """)
+    with step_col2:
+        st.info("""
+        **Langkah 2: Pilih Mode Operasi**
+        Gunakan Tab **Input Manual** untuk memeriksa satu titik lokasi, atau beralih ke Tab **Upload Dataset CSV** untuk memproses riwayat sensor masal.
+        """)
+
+# =========================================
+# MENU 2: INPUT MANUAL
+# =========================================
+with tab_manual:
     st.markdown("## 🧪 Input Data Sensor")
-
+    
     col1, col2 = st.columns(2)
-
+    
     with col1:
-
-        altitude_m = st.number_input("🏔️ Altitude (m)", value=None)
-        CO2_ppm = st.number_input("🌫️ CO2 ppm", value=None)
-        PM25 = st.number_input("💨 PM2.5", value=None)
-        NOx_ppb = st.number_input("🧪 NOx ppb", value=None)
-        SO2_ppb = st.number_input("☣️ SO2 ppb", value=None)
-
+        altitude_m = st.number_input("🏔️ Altitude (m)", value=None, key="manual_alt")
+        CO2_ppm = st.number_input("🌫️ CO2 ppm", value=None, key="manual_co2")
+        PM25 = st.number_input("💨 PM2.5", value=None, key="manual_pm25")
+        NOx_ppb = st.number_input("🧪 NOx ppb", value=None, key="manual_nox")
+        SO2_ppb = st.number_input("☣️ SO2 ppb", value=None, key="manual_so2")
+        
     with col2:
+        O3_ppb = st.number_input("☁️ O3 ppb", value=None, key="manual_o3")
+        temperature_C = st.number_input("🌡️ Temperature (C)", value=None, key="manual_temp")
+        humidity = st.number_input("💧 Humidity (%)", value=None, key="manual_hum")
+        wind_speed = st.number_input("🌬️ Wind Speed (m/s)", value=None, key="manual_wind")
+        rainfall = st.number_input("🌧️ Rainfall (mm)", value=None, key="manual_rain")
 
-        O3_ppb = st.number_input("☁️ O3 ppb", value=None)
-        temperature_C = st.number_input("🌡️ Temperature (C)", value=None)
-        humidity = st.number_input("💧 Humidity (%)", value=None)
-        wind_speed = st.number_input("🌬️ Wind Speed (m/s)", value=None)
-        rainfall = st.number_input("🌧️ Rainfall (mm)", value=None)
-
-    # =====================================
-    # BUTTON
-    # =====================================
-    if st.button("🚀 Prediksi Sekarang"):
-
+    # BUTTON PREDIKSI MANUAL
+    if st.button("🚀 Prediksi Sekarang", key="btn_manual"):
         data = pd.DataFrame({
             'altitude_m': [altitude_m],
             'CO2_ppm': [CO2_ppm],
@@ -482,116 +464,108 @@ if mode == "Input Manual":
         })
 
         if model_option in ["KNN", "SVM"]:
-
             data_scaled = scaler.transform(data)
-
             hasil = model.predict(data_scaled)
-
         else:
-
             hasil = model.predict(data)
 
         kategori = label_map[int(hasil[0])]
 
+        # SIMPAN KE RIWAYAT
+        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        st.session_state.history_log.append({
+            "Waktu": now,
+            "Mode": "Input Manual",
+            "Model": model_option,
+            "Hasil Prediksi": kategori
+        })
+
         st.markdown("---")
-
-        st.markdown("## 📊 Prediction Result")
-
-        if kategori == "Low":
-
-            st.markdown("""
-            <div class="result-box low">
-            🟢 LOW EMISSION
-            </div>
-            """, unsafe_allow_html=True)
-
-        elif kategori == "Medium":
-
-            st.markdown("""
-            <div class="result-box medium">
-            🟡 MEDIUM EMISSION
-            </div>
-            """, unsafe_allow_html=True)
-
-        else:
-
-            st.markdown("""
-            <div class="result-box high">
-            🔴 HIGH EMISSION
-            </div>
-            """, unsafe_allow_html=True)
+        st.markdown("## 📊 Hasil Analisis Prediksi")
+        
+        # PERUBAHAN: Data Input di Kiri, Hasil Prediksi Box di Kanan
+        res_col1, res_col2 = st.columns([2, 1])
+        
+        with res_col1:
+            st.markdown("#### 📋 Nilai Sensor Diinput:")
+            st.dataframe(data, use_container_width=True, hide_index=True)
+            
+        with res_col2:
+            st.markdown("#### 🎯 Status Emisi:")
+            if kategori == "Low":
+                st.markdown('<div class="result-box low">🟢 LOW EMISSION</div>', unsafe_allow_html=True)
+            elif kategori == "Medium":
+                st.markdown('<div class="result-box medium">🟡 MEDIUM EMISSION</div>', unsafe_allow_html=True)
+            else:
+                st.markdown('<div class="result-box high">🔴 HIGH EMISSION</div>', unsafe_allow_html=True)
 
 # =========================================
-# UPLOAD DATASET
+# MENU 3: UPLOAD DATASET
 # =========================================
-else:
-
+with tab_csv:
     st.markdown("## 📂 Upload Dataset CSV")
-
+    
     uploaded_file = st.file_uploader(
         "📁 Drag & Drop file CSV di sini",
-        type=["csv"]
+        type=["csv"],
+        key="uploader_csv"
     )
 
     if uploaded_file is not None:
-
-        df = pd.read_csv(
-            uploaded_file,
-            sep=None,
-            engine="python"
-        )
-
+        df = pd.read_csv(uploaded_file, sep=None, engine="python")
+        
         st.success("✅ Dataset berhasil diupload")
-
         st.subheader("📄 Preview Dataset")
-
         st.dataframe(df.head())
 
         df_model = df[fitur_model]
 
-        if st.button("🚀 Prediksi Dataset"):
-
+        if st.button("🚀 Prediksi Dataset", key="btn_csv"):
             if model_option in ["KNN", "SVM"]:
-
                 df_scaled = scaler.transform(df_model)
-
                 hasil = model.predict(df_scaled)
-
             else:
-
                 hasil = model.predict(df_model)
 
             hasil_label = []
-
             for x in hasil:
-
                 if int(x) == 0:
-
                     hasil_label.append("High")
-
                 elif int(x) == 1:
-
                     hasil_label.append("Medium")
-
                 else:
-
                     hasil_label.append("Low")
 
             df["Hasil_Prediksi"] = hasil_label
 
+            # SIMPAN KE RIWAYAT
+            now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            st.session_state.history_log.append({
+                "Waktu": now,
+                "Mode": "Upload CSV",
+                "Model": model_option,
+                "Hasil Prediksi": f"Sukses Memproses {len(df)} baris data"
+            })
+
+            st.markdown("---")
             st.subheader("📊 Hasil Prediksi Dataset")
+            
+            # PERUBAHAN: Tabel Fitur Asli di Kiri, Kolom Hasil Prediksi Saja di Kanan
+            csv_col1, csv_col2 = st.columns([3, 1])
+            
+            with csv_col1:
+                st.markdown("#### 📋 Data Fitur Sensor:")
+                st.dataframe(df[fitur_model], use_container_width=True)
+                
+            with csv_col2:
+                st.markdown("#### 🎯 Hasil Prediksi Model:")
+                st.dataframe(df[["Hasil_Prediksi"]], use_container_width=True)
 
-            st.dataframe(
-                df[["Hasil_Prediksi"]]
-            )
-
-            csv = df.to_csv(
-                index=False
-            ).encode("utf-8")
-
+            csv = df.to_csv(index=False).encode("utf-8")
             st.download_button(
-                label="⬇️ Download Hasil Prediksi",
+                label="⬇️ Download Hasil Prediksi Lengkap (.CSV)",
                 data=csv,
                 file_name="hasil_prediksi.csv",
-                mime="text/csv"
+                mime="text/csv",
+                key="btn_download"
             )
