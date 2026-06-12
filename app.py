@@ -483,7 +483,6 @@ with tab_manual:
         st.markdown("---")
         st.markdown("## 📊 Hasil Analisis Prediksi")
         
-        # PERUBAHAN: Data Input di Kiri, Hasil Prediksi Box di Kanan
         res_col1, res_col2 = st.columns([2, 1])
         
         with res_col1:
@@ -518,14 +517,26 @@ with tab_csv:
         st.subheader("📄 Preview Dataset")
         st.dataframe(df.head())
 
-        df_model = df[fitur_model]
-
         if st.button("🚀 Prediksi Dataset", key="btn_csv"):
+            # ---------------------------------------------------------
+            # VALIDASI & AMANKAN DATA DARI NAN/MISSING VALUES
+            # ---------------------------------------------------------
+            df_model = df.copy()
+            for col in fitur_model:
+                if col not in df_model.columns:
+                    df_model[col] = 0
+            
+            # Paksa tipe data kolom fitur menjadi numerik, ubah teks ilegal jadi NaN
+            df_predict = df_model[fitur_model].apply(pd.to_numeric, errors='coerce')
+            # Isi kolom NaN dengan angka 0 agar skikit-learn tidak crash
+            df_predict = df_predict.fillna(0)
+            # ---------------------------------------------------------
+
             if model_option in ["KNN", "SVM"]:
-                df_scaled = scaler.transform(df_model)
+                df_scaled = scaler.transform(df_predict)
                 hasil = model.predict(df_scaled)
             else:
-                hasil = model.predict(df_model)
+                hasil = model.predict(df_predict)
 
             hasil_label = []
             for x in hasil:
@@ -550,7 +561,6 @@ with tab_csv:
             st.markdown("---")
             st.subheader("📊 Hasil Prediksi Dataset")
             
-            # PERUBAHAN: Tabel Fitur Asli di Kiri, Kolom Hasil Prediksi Saja di Kanan
             csv_col1, csv_col2 = st.columns([3, 1])
             
             with csv_col1:
